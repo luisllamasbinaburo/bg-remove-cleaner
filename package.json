@@ -1,0 +1,26 @@
+{
+  "name": "bg-remove-cleaner",
+  "version": "1.0.0",
+  "description": "Batch background removal for local images using Transformers.js and RMBG-1.4.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Luis Llamas",
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "background-removal",
+    "batch",
+    "cli",
+    "huggingface",
+    "image-processing",
+    "nodejs",
+    "transformersjs"
+  ],
+  "scripts": {
+    "clean": "node remove-backgrounds.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^3.8.1"
+  }
+}
