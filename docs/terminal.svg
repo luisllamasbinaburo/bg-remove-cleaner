@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="300" viewBox="0 0 760 300">
+  <style>
+    text { font-family: "Cascadia Code", "Fira Code", Consolas, Menlo, monospace; font-size: 15px; fill: #c9d1d9; white-space: pre; }
+    .p { fill: #7ee787; } .c { fill: #e6edf3; } .d { fill: #8b949e; } .ok { fill: #58a6ff; } .sk { fill: #d29922; } .done { fill: #7ee787; font-weight: 700; }
+  </style>
+  <rect width="760" height="300" rx="12" fill="#0d1117"/>
+  <rect width="760" height="36" rx="12" fill="#161b22"/>
+  <rect y="24" width="760" height="12" fill="#161b22"/>
+  <circle cx="22" cy="18" r="6" fill="#ff5f56"/><circle cx="42" cy="18" r="6" fill="#ffbd2e"/><circle cx="62" cy="18" r="6" fill="#27c93f"/>
+  <text x="380" y="23" text-anchor="middle" class="d" style="font-size:13px">bg-remove-cleaner</text>
+  <text x="24" y="70" class="p">❯</text><text x="44" y="70" class="c">npm run clean -- --input .\photos --output .\clean</text>
+  <text x="24" y="104" class="d">Cargando modelo briaai/RMBG-1.4...</text>
+  <text x="24" y="130">Procesando bottle.jpg...</text>
+  <text x="24" y="152" class="ok">Guardado bottle.png.</text>
+  <text x="24" y="178" class="sk">Saltando mug.jpg porque mug.png ya existe.</text>
+  <text x="24" y="204">Procesando robot.jpg...</text>
+  <text x="24" y="226" class="ok">Guardado robot.png.</text>
+  <text x="24" y="260" class="done">Terminado. Procesadas: 2. Saltadas: 1.</text>
+</svg>

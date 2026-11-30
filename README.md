@@ -1,126 +1,129 @@
-# bg-remove-cleaner
+<h1 align="center">bg-remove-cleaner</h1>
 
-Small CLI tool to remove image backgrounds in batch and export real transparent PNGs locally.
+<p align="center">
+  <strong>Remove the background from a whole folder of images with one command.<br>
+  100% local. No uploads, no API keys, no subscriptions.</strong>
+</p>
 
-It uses [`@huggingface/transformers`](https://www.npmjs.com/package/@huggingface/transformers) with the `background-removal` pipeline and the model [`briaai/RMBG-1.4`](https://huggingface.co/briaai/RMBG-1.4), following the same local-first approach popularized by [`addyosmani/bg-remove`](https://github.com/addyosmani/bg-remove).
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <img alt="Node.js 18+" src="https://img.shields.io/badge/node-%3E%3D18-339933?logo=node.js&logoColor=white">
+  <img alt="Model: RMBG-1.4" src="https://img.shields.io/badge/model-briaai%2FRMBG--1.4-ffcc4d?logo=huggingface&logoColor=black">
+  <img alt="Runs offline" src="https://img.shields.io/badge/runs-offline-8957e5">
+</p>
 
-## Why this project exists
+<p align="center">
+  <img src="docs/before-after.png" alt="Before and after: three images with busy backgrounds turned into clean transparent PNGs" width="820">
+</p>
 
-This script is handy when you need to clean up a whole folder of images without uploading them to an external service.
+---
 
-- Local execution: images stay on your machine
-- Batch processing: handles all supported files in one go
-- Transparent output: exports `.png` files ready for reuse
-- Simple CLI: works well in quick personal or production workflows
+Got a folder full of product shots, icons, illustrations or AI-generated images and need them all as **transparent PNGs**? Point `bg-remove-cleaner` at the folder, grab a coffee, and collect clean cut-outs on the other side.
 
-## Features
+It runs the [`briaai/RMBG-1.4`](https://huggingface.co/briaai/RMBG-1.4) segmentation model on your own machine through [Transformers.js](https://github.com/huggingface/transformers.js), so your images never leave your computer.
 
-- Processes `.png`, `.jpg`, `.jpeg`, and `.webp`
-- Reads from one folder and writes results to another
-- Skips existing files unless `--overwrite` is used
-- Downloads the model once and reuses it from the local cache
-- Keeps output filenames aligned with the original input names
+## ✨ Why you'll like it
 
-## Requirements
+|  |  |
+|---|---|
+| 🔒 **Private by design** | Everything runs locally. Nothing is uploaded anywhere. |
+| 📁 **Batch, not one by one** | Processes every `.png`, `.jpg`, `.jpeg` and `.webp` in a folder in a single run. |
+| 🪄 **Real transparency** | Outputs proper alpha-channel `.png` files, ready for web, slides, stores or design tools. |
+| ⏭️ **Safe to re-run** | Already processed files are skipped, so you can stop and resume a big batch anytime. |
+| 💸 **Free forever** | No API keys, no credits, no rate limits. Just Node.js. |
+| 🔁 **Swappable model** | Use any compatible Hugging Face background-removal model with `--model`. |
 
-- Node.js `18+`
-- Internet connection on the first run to download the model
-
-## Installation
+## 🚀 Quick start
 
 ```powershell
-git clone <your-repo-url>
+git clone https://github.com/luisllamasbinaburo/bg-remove-cleaner.git
 cd bg-remove-cleaner
 npm install
+
+npm run clean -- --input C:\images\photos --output C:\images\clean
 ```
 
-If you are just using the local folder you already have:
+That's it. The first run downloads the model (~170 MB) into a local `.cache/` folder; every run after that works fully offline.
+
+<p align="center">
+  <img src="docs/terminal.svg" alt="Terminal output of a batch run: two images processed, one skipped because it already existed" width="680">
+</p>
+
+> **Requirements:** Node.js 18 or newer, and an internet connection for the very first run only.
+
+## ⚙️ Options
+
+| Option | Description | Default |
+|---|---|---|
+| `--input <path>` | Folder with the source images | `../output` |
+| `--output <path>` | Folder where the transparent PNGs are written (created if missing) | `../output_final` |
+| `--model <id>` | Hugging Face model ID | `briaai/RMBG-1.4` |
+| `--overwrite` | Re-process images whose `.png` already exists in the output folder | off |
+| `--help`, `-h` | Show help | |
+
+> [!TIP]
+> Relative paths are resolved from the project folder (where `remove-backgrounds.mjs` lives), not from your current directory. When in doubt, use absolute paths.
+
+### Examples
+
+Process a folder and keep everything that was already done:
 
 ```powershell
-cd .\bg-remove-cleaner
-npm install
+npm run clean -- --input C:\images\photos --output C:\images\clean
 ```
 
-## Quick start
-
-By default, the script reads images from `../output` and writes transparent PNGs to `../output_final`.
+Start from scratch and regenerate every file:
 
 ```powershell
-npm run clean -- --input ..\output --output ..\output_final
+npm run clean -- --input C:\images\photos --output C:\images\clean --overwrite
 ```
 
-To overwrite already generated files:
+Run the script directly with Node:
 
 ```powershell
-npm run clean -- --input ..\output --output ..\output_final --overwrite
+node remove-backgrounds.mjs --input C:\images\photos --output C:\images\clean
 ```
 
-## CLI options
+## 🧠 How it works
 
 ```text
---input <path>      Input folder. Default: ../output
---output <path>     Output folder. Default: ../output_final
---model <id>        Hugging Face model ID. Default: briaai/RMBG-1.4
---overwrite         Overwrite PNG files that already exist in the output folder
---help, -h          Show help
+input folder ──► scan for .png/.jpg/.jpeg/.webp ──► RMBG-1.4 (Transformers.js, CPU)
+                                                          │
+output folder ◄── <same-name>.png with alpha channel ◄────┘
 ```
 
-## Example workflow
+1. Finds every supported image in the input folder (sorted by name).
+2. Loads the `background-removal` pipeline once, caching the model in `.cache/`.
+3. Processes each image in turn and saves it as `<original-name>.png`.
+4. Skips images that already have an output, unless you pass `--overwrite`.
 
-1. Put your source images into a folder.
-2. Run the script against that folder.
-3. Collect the generated transparent PNGs from the output directory.
+## 💡 Good to know
 
-Example:
+- **Best results** come from images with a clear main subject: products, objects, people, characters, logos.
+- **Tricky edges** like hair, smoke, glass or semi-transparent objects may need a manual touch-up.
+- **Scenes without a clear subject** (landscapes, rooms, busy collages) may keep parts of the background.
+- **Speed:** images are processed one after another on the CPU. Large batches take a while, but you can stop and resume thanks to the skip logic.
 
-```powershell
-npm run clean -- --input C:\images\source --output C:\images\clean --overwrite
-```
-
-## How it works
-
-The script:
-
-1. Resolves the input and output directories
-2. Scans the input folder for supported image formats
-3. Loads the background-removal pipeline
-4. Processes each file one by one
-5. Saves the result as `.png`
-
-The model cache is stored in `.cache/`, which is ignored by git.
-
-## Limitations
-
-- The first run is slower because the model must be downloaded
-- Results depend on image quality and subject separation
-- Complex edges such as hair, smoke, or transparent objects may need manual touch-up
-- Processing is sequential, so very large batches can take time
-
-## Project structure
+## 🗂️ Project structure
 
 ```text
 bg-remove-cleaner/
-├─ remove-backgrounds.mjs
+├─ remove-backgrounds.mjs   # the whole CLI, a single file
 ├─ package.json
-├─ README.md
-├─ LICENSE
-└─ .cache/            # generated locally, not committed
+├─ docs/                    # README images
+└─ .cache/                  # downloaded model (created on first run, git-ignored)
 ```
 
-## Development
+## 🙏 Acknowledgements
 
-Run the built-in help:
+- [`addyosmani/bg-remove`](https://github.com/addyosmani/bg-remove) for the local-first idea this tool builds on.
+- [Transformers.js](https://github.com/huggingface/transformers.js) by Hugging Face.
+- [`briaai/RMBG-1.4`](https://huggingface.co/briaai/RMBG-1.4) by BRIA AI. Check the model card for its own license terms, especially before commercial use.
 
-```powershell
-node .\remove-backgrounds.mjs --help
-```
+## 📄 License
 
-## Acknowledgements
+The code in this repository is released under the [MIT License](LICENSE).
 
-- [`addyosmani/bg-remove`](https://github.com/addyosmani/bg-remove) for the local-first inspiration
-- [`@huggingface/transformers`](https://github.com/huggingface/transformers.js)
-- [`briaai/RMBG-1.4`](https://huggingface.co/briaai/RMBG-1.4)
+---
 
-## License
-
-MIT. See [LICENSE](LICENSE).
+<p align="center">If this saved you some time, consider giving it a ⭐</p>
